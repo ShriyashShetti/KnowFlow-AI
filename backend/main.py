@@ -1,4 +1,4 @@
-
+﻿
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -26,9 +26,9 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 db = None
 firebase_error = None
 
-SERVICE_ACCOUNT_PATH = os.path.join(
-    BASE_DIR,
-    "firebase-service-account.json"
+SERVICE_ACCOUNT_PATH = os.getenv(
+    "FIREBASE_SERVICE_ACCOUNT_PATH",
+    os.path.join(BASE_DIR, "firebase-service-account.json")
 )
 
 try:
@@ -60,7 +60,10 @@ app = FastAPI(title="KnowFlow AI API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173"
+).split(","),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -410,3 +413,4 @@ PDF CONTENT:
 def ask_ai(question: str):
     answer = generate_ai_response(question)
     return {"answer": answer}
+
